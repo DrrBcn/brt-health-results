@@ -246,40 +246,38 @@ section { padding: 76px 24px; scroll-margin-top: 70px; }
 }
 
 /* ── DIVERGING PATHWAY BARS ── */
-.pw-arrows-row {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  align-items: center;
-  margin-bottom: 8px;
-  gap: 12px;
-}
-.pw-arrows-row .pw-arrows-track {
-  display: flex; justify-content: space-between;
-  font-size: 0.74rem; font-weight: 700;
-  letter-spacing: 0.3px;
-  padding: 0 4px;
-}
-.pw-arrows-track .left { color: var(--red-700); }
-.pw-arrows-track .right { color: var(--green-700); }
+/* Stacked layout at all sizes: label on top, bar in the middle, value below.
+   Direction (benefit vs risk) is conveyed by bar direction, color, and value text alignment. */
+.pw-arrows-row { display: none; } /* arrows redundant with color + alignment */
 
 .pw-row {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  align-items: center;
-  margin-bottom: 14px;
-  gap: 12px;
+  display: block;
+  margin-bottom: 22px;
+}
+.pw-row.overall {
+  padding-bottom: 18px;
+  border-bottom: 1.5px solid var(--slate-200);
+  margin-bottom: 20px;
 }
 .pw-label {
-  font-size: 0.82rem; font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--slate-700);
   line-height: 1.3;
 }
+.pw-row.overall .pw-label {
+  font-weight: 700;
+  color: var(--slate-900);
+  font-size: 0.95rem;
+}
 .pw-bar-area {
-  position: relative;
+  position: static;
 }
 .pw-track {
   position: relative;
-  height: 28px;
+  height: 24px;
   background: var(--slate-100);
   border-radius: 5px;
   overflow: hidden;
@@ -302,31 +300,21 @@ section { padding: 76px 24px; scroll-margin-top: 70px; }
   right: 50%; background: var(--red-700);
   border-radius: 5px 0 0 5px;
 }
-.pw-val {
-  position: absolute;
-  top: 50%; transform: translateY(-50%);
-  font-size: 0.82rem; font-weight: 700;
-  white-space: nowrap;
-  z-index: 3;
-}
-.pw-val.benefit { color: var(--green-700); }
-.pw-val.risk { color: var(--red-700); }
-.pw-val.zero { color: var(--slate-500); font-weight: 600; }
-
-.pw-row.overall {
-  padding-bottom: 16px;
-  border-bottom: 1.5px solid var(--slate-200);
-  margin-bottom: 18px;
-}
-.pw-row.overall .pw-label {
-  font-weight: 700;
-  color: var(--slate-900);
-  font-size: 0.88rem;
-}
 .pw-row.overall .pw-bar.benefit { background: var(--teal-900); }
 .pw-row.overall .pw-bar.risk { background: var(--red-700); }
-.pw-row.overall .pw-val.benefit { color: var(--teal-900); font-size: 0.88rem; }
-.pw-row.overall .pw-val.risk { color: var(--red-700); font-size: 0.88rem; }
+
+.pw-val {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.pw-val.benefit { color: var(--green-700); text-align: right; }
+.pw-val.risk    { color: var(--red-700);   text-align: left; }
+.pw-val.zero    { color: var(--slate-500); text-align: center; font-weight: 600; }
+.pw-row.overall .pw-val { font-size: 1rem; }
+.pw-row.overall .pw-val.benefit { color: var(--teal-900); }
 
 .chart-note {
   margin-top: 18px;
@@ -338,44 +326,10 @@ section { padding: 76px 24px; scroll-margin-top: 70px; }
   border-top: 1px dashed var(--slate-200);
 }
 
-/* Mobile responsive for pathway and scenario charts */
+/* Mobile responsive tweaks (chart already stacked; just tighten spacing and other cards) */
 @media (max-width: 720px) {
-  /* Hide the risks/benefits arrow row on mobile (redundant with color) */
-  .pw-arrows-row { display: none; }
-  /* Stack pathway chart: label above, track in middle, value below */
-  .pw-row {
-    display: block;
-    margin-bottom: 22px;
-  }
-  .pw-row.overall {
-    padding-bottom: 18px;
-    margin-bottom: 20px;
-  }
-  .pw-label {
-    margin-bottom: 8px;
-    font-size: 0.86rem;
-  }
-  .pw-bar-area {
-    position: static;
-  }
-  .pw-track {
-    height: 22px;
-  }
-  /* Value text becomes its own block below the track */
-  .pw-val {
-    position: static;
-    transform: none;
-    display: block;
-    margin-top: 8px;
-    font-size: 0.86rem;
-    line-height: 1;
-    /* override inline left/right styles (they don't apply when static, but be explicit) */
-    left: auto !important;
-    right: auto !important;
-  }
-  .pw-val.benefit { text-align: right; }
-  .pw-val.risk    { text-align: left; }
-  .pw-val.zero    { text-align: center; }
+  .pw-row { margin-bottom: 20px; }
+  .pw-label { font-size: 0.86rem; }
 
   /* Scenario rows: stack bar above meta */
   .sc-row {
@@ -1263,7 +1217,7 @@ function scenarioBars(c) {
     return `
       <div class="sc-row">
         <div class="sc-track">
-          <div class="sc-bar s${i+1}" style="width:${w}%">${v >= maxV*0.08 ? fmtDeaths(v) : ''}</div>
+          <div class="sc-bar s${i+1}" style="width:${w}%"></div>
         </div>
         <div class="sc-meta"><strong>${fmtDeaths(v)} deaths prevented</strong><br>${c.sLabels[i]}</div>
       </div>`;
