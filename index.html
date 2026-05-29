@@ -1224,6 +1224,45 @@ function scenarioBars(c) {
   }).join('');
 }
 
+// Economic value card — leads with the finding, explains the range second
+function econValueCard(c) {
+  const mer = c.econMER[0];
+  const ppp = c.econPPP[0];
+  const lo = Math.min(mer, ppp);
+  const hi = Math.max(mer, ppp);
+  const isRange = hi / lo > 1.3;
+
+  // Headline: the result a non-specialist takes away
+  const headline = isRange
+    ? `The health benefits of BRT in ${c.name} are worth $${fmtMoney(lo)}M to $${fmtMoney(hi)}M per year`
+    : `The health benefits of BRT in ${c.name} are worth approximately $${fmtMoney(mer)}M per year`;
+
+  // Bridge sentence: why there is a range (or why both methods agree)
+  const bridge = isRange
+    ? `The range comes from two standard ways of putting a dollar value on health gains: one uses international US-dollar prices so cities can be compared globally, while the other adjusts for what those gains are worth in the local economy.`
+    : `Two standard economic valuation methods produce similar results for ${c.name}, where local and international price levels are close.`;
+
+  // Context note
+  const note = isRange
+    ? `For domestic investment decisions in ${c.name}, the locally adjusted figure is often more relevant because it reflects what residents and decision-makers value in practice.`
+    : '';
+
+  return `
+    <div class="card-headline">${headline}</div>
+    <p class="chart-note" style="margin-top:8px;margin-bottom:16px;">${bridge}</p>
+    <div style="display:flex;gap:36px;flex-wrap:wrap;">
+      <div>
+        <div style="font-family:var(--font-display);font-weight:900;font-size:1.7rem;color:var(--teal-900);line-height:1.05;">$${fmtMoney(mer)}M</div>
+        <div style="font-size:0.78rem;color:var(--slate-600);margin-top:4px;">International comparison value<br><span style="color:var(--slate-400)">US dollars, for comparing across cities</span></div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-display);font-weight:900;font-size:1.7rem;color:var(--amber-600);line-height:1.05;">$${fmtMoney(ppp)}M</div>
+        <div style="font-size:0.78rem;color:var(--slate-600);margin-top:4px;">Local value<br><span style="color:var(--slate-400)">adjusted for local cost of living</span></div>
+      </div>
+    </div>
+    ${note ? `<p class="chart-note" style="margin-top:18px;">${note}</p>` : ''}`;
+}
+
 function renderDashboard(c) {
   const fs = FACTSHEETS[c.id];
   const dlBtn = fs
@@ -1278,20 +1317,7 @@ function renderDashboard(c) {
 
       <div class="card">
         <div class="card-label">Economic value</div>
-        <div class="card-headline">${c.name}: comparison of two valuation approaches</div>
-        <div style="display:flex;gap:36px;flex-wrap:wrap;margin-top:6px;">
-          <div>
-            <div style="font-family:var(--font-display);font-weight:900;font-size:1.7rem;color:var(--teal-900);line-height:1.05;">$${fmtMoney(c.econMER[0])}M</div>
-            <div style="font-size:0.78rem;color:var(--slate-600);margin-top:4px;">US dollars per year<br><span style="color:var(--slate-400)">at market exchange rates</span></div>
-          </div>
-          <div>
-            <div style="font-family:var(--font-display);font-weight:900;font-size:1.7rem;color:var(--amber-600);line-height:1.05;">$${fmtMoney(c.econPPP[0])}M</div>
-            <div style="font-size:0.78rem;color:var(--slate-600);margin-top:4px;">Adjusted for local purchasing power<br><span style="color:var(--slate-400)">better reflects local willingness to pay</span></div>
-          </div>
-        </div>
-        <p class="chart-note" style="margin-top:18px;">${c.econPPP[0]/c.econMER[0] > 1.4
-          ? 'In middle-income economies, local purchasing power adjustments produce notably larger values, which often better reflect domestic decision contexts.'
-          : 'In high-income economies, the two valuations are close because price levels are similar.'}</p>
+        ${econValueCard(c)}
       </div>
 
     </div>`;
@@ -1323,8 +1349,8 @@ function renderComp() {
       <th>City</th>
       <th>Deaths prevented</th>
       <th>Per million residents</th>
-      <th>Economic value (US$ M)</th>
-      <th>Adjusted for purchasing power (Int$ M)</th>
+      <th>International value (US$ M)</th>
+      <th>Local value (Int$ M)</th>
       ${showPathways ? '<th>Walking benefit</th><th>Air pollution offset</th><th>Crash effect</th>' : ''}
     </tr></thead>`;
 
